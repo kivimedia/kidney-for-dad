@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>שאלון לתורמי כליה עבור יצחק רביב</title>
+<style>
+  :root { color-scheme: light; }
+  html { font-size: 20px; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f7f4; color: #1d2b1f; }
+  header { padding-block: 1rem 0.5rem; padding-inline: 1rem; max-width: 760px; margin-inline: auto; }
+  h1 { font-size: 1.3rem; margin: 0 0 0.4rem; }
+  p.note { font-size: 0.8rem; color: rgba(29, 43, 31, 0.8); margin: 0; }
+  main { max-width: 760px; margin-inline: auto; padding-inline: 0.5rem; }
+  iframe#kilya { display: block; width: 100%; min-height: 900px; border: 0; background: #fff; border-radius: 10px; }
+  #thanks { display: none; padding: 1rem; font-size: 1rem; }
+</style>
+<script>
+  // Meta pixel of the ad account that runs the campaign. The pixel loads only when this is a real id.
+  var PIXEL_ID = '';
+  // The real kilya questionnaire for this patient. Answers go straight from the visitor's browser to kilya;
+  // this page never sees them. "from" tells kilya the visitor came from our ad.
+  var KILYA_ORIGIN = 'https://forms.kilya.org.il';
+  var KILYA_URL = KILYA_ORIGIN + '/full?lang=he&patient_name=' + encodeURIComponent('יצחק רביב') +
+    '&patient_id=030100895&from=meta_ad';
+
+  if (/^\d{15,16}$/.test(PIXEL_ID)) {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    // No automatic matching: nothing typed on the page is ever sent to Meta.
+    fbq('set', 'autoConfig', false, PIXEL_ID);
+    fbq('init', PIXEL_ID);
+    fbq('track', 'PageView');
+  }
+
+  // kilya's form (Fillout) tells its host page when a questionnaire was accepted.
+  // Only that signal fires the conversion; it carries no answers, only an id we reuse for de-duplication.
+  var counted = {};
+  function onKilyaMessage(ev) {
+    if (ev.origin !== KILYA_ORIGIN) return false;
+    var d = ev.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return false; } }
+    if (!d) return false;
+    var submitted = d.type === 'form_submit' || (d.channel === 'form_channel' && d.state === 'submitted');
+    if (!submitted) return false;
+    var key = d.submissionUuid || 'one';
+    if (counted[key] || counted.one) return false;
+    counted[key] = true; counted.one = true;
+    if (typeof fbq === 'function') {
+      fbq('track', 'Lead', {}, { eventID: 'kilya-' + key });
+      fbq('track', 'CompleteRegistration', {}, { eventID: 'kilya-reg-' + key });
+    }
+    return true;
+  }
+  window.addEventListener('message', onKilyaMessage);
+  if (typeof module !== 'undefined') module.exports = { onKilyaMessage: onKilyaMessage, KILYA_URL: KILYA_URL };
+</script>
+</head>
+<body>
+<header>
+  <h1>שאלון לתורמי כליה עבור יצחק רביב</h1>
+  <p class="note">השאלון שלמטה הוא השאלון המקורי של kilya.org.il. הפרטים שתמלאו נשלחים ישירות אליהם ולא נשמרים בדף הזה.</p>
+</header>
+<main>
+  <iframe id="kilya" title="שאלון לתורמי כליה" allow="clipboard-write"></iframe>
+</main>
+<script>document.getElementById('kilya').src = KILYA_URL;</script>
+</body>
+</html>
