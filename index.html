@@ -17,8 +17,8 @@
   #thanks { display: none; padding: 1rem; font-size: 1rem; }
 </style>
 <script>
-  // Meta pixel of the ad account that runs the campaign. The pixel loads only when this is a real id.
-  var PIXEL_ID = '';
+  // Meta pixel of the ad account that runs the campaign (shared with kmboards and the BAC club page).
+  var PIXEL_ID = '206122449725691';
   // The real kilya questionnaire for this patient. Answers go straight from the visitor's browser to kilya;
   // this page never sees them. "from" tells kilya the visitor came from our ad.
   var KILYA_ORIGIN = 'https://forms.kilya.org.il';
@@ -46,9 +46,10 @@
     var key = d.submissionUuid || 'one';
     if (counted[key] || counted.one) return false;
     counted[key] = true; counted.one = true;
+    // A custom event, not the standard Lead: the pixel is shared, so a standard Lead here would mix
+    // with kmboards sign-ups. The kidney ad optimizes on KidneyDonorSignup only.
     if (typeof fbq === 'function') {
-      fbq('track', 'Lead', {}, { eventID: 'kilya-' + key });
-      fbq('track', 'CompleteRegistration', {}, { eventID: 'kilya-reg-' + key });
+      fbq('trackCustom', 'KidneyDonorSignup', {}, { eventID: 'kilya-' + key });
     }
     return true;
   }
